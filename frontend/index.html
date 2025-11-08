@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerenciador de Tarefas</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="public/css/style.css">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="#">Gerenciador de Tarefas</a>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <!-- Formulário de Tarefa -->
+        <div class="row">
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5>Nova Tarefa</h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="task-form">
+                            <div class="mb-3">
+                                <label for="titulo" class="form-label">Título</label>
+                                <input type="text" class="form-control" id="titulo" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="descricao" class="form-label">Descrição</label>
+                                <textarea class="form-control" id="descricao" rows="3" required></textarea>
+                            </div>
+                            <div class="mb-3">
+                                <label for="status" class="form-label">Status</label>
+                                <select class="form-select" id="status" required>
+                                    <option value="">Selecione...</option>
+                                    <option value="a fazer">A Fazer</option>
+                                    <option value="em andamento">Em Andamento</option>
+                                    <option value="concluído">Concluído</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label for="horas_estimadas" class="form-label">Horas Estimadas</label>
+                                <input type="number" class="form-control" id="horas_estimadas" min="1" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100">Salvar Tarefa</button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Estatísticas -->
+                <div class="card mt-4">
+                    <div class="card-header">
+                        <h5>Estatísticas do Projeto</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <button class="btn btn-outline-info w-100" onclick="carregarTotalHoras()">
+                                Total de Horas Estimadas
+                            </button>
+                            <div id="total-horas" class="mt-2 text-center fw-bold"></div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Horas por Status:</label>
+                            <select class="form-select mb-2" id="status-horas">
+                                <option value="a fazer">A Fazer</option>
+                                <option value="em andamento">Em Andamento</option>
+                                <option value="concluído">Concluído</option>
+                            </select>
+                            <button class="btn btn-outline-secondary w-100" onclick="carregarHorasPorStatus()">
+                                Calcular Horas
+                            </button>
+                            <div id="horas-status" class="mt-2 text-center fw-bold"></div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Quantidade por Status:</label>
+                            <select class="form-select mb-2" id="status-quantidade">
+                                <option value="a fazer">A Fazer</option>
+                                <option value="em andamento">Em Andamento</option>
+                                <option value="concluído">Concluído</option>
+                            </select>
+                            <button class="btn btn-outline-secondary w-100" onclick="carregarQuantidadePorStatus()">
+                                Contar Tarefas
+                            </button>
+                            <div id="quantidade-status" class="mt-2 text-center fw-bold"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Lista de Tarefas -->
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5>Lista de Tarefas</h5>
+                        <button class="btn btn-success btn-sm" onclick="carregarTasks()">
+                            Atualizar Lista
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div id="tasks-list"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para Edição -->
+    <div class="modal fade" id="editModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Editar Tarefa</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="edit-form">
+                        <input type="hidden" id="edit-id">
+                        <div class="mb-3">
+                            <label for="edit-titulo" class="form-label">Título</label>
+                            <input type="text" class="form-control" id="edit-titulo" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="edit-descricao" class="form-label">Descrição</label>
+                            <textarea class="form-control" id="edit-descricao" rows="3" required></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label for="edit-status" class="form-label">Status</label>
+                            <select class="form-select" id="edit-status" required>
+                                <option value="a fazer">A Fazer</option>
+                                <option value="em andamento">Em Andamento</option>
+                                <option value="concluído">Concluído</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="edit-horas" class="form-label">Horas Estimadas</label>
+                            <input type="number" class="form-control" id="edit-horas" min="1" required>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-primary" onclick="atualizarTask()">Salvar Alterações</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="public/js/api.js" type="module"></script>
+    <script src="public/js/app.js" type="module"></script>
+</body>
+</html>

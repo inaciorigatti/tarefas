@@ -1,0 +1,33 @@
+body {
+    background-color: #f8f9fa;
+}
+
+.card {
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+    border: 1px solid rgba(0, 0, 0, 0.125);
+}
+
+.task-item {
+    border-left: 4px solid #007bff;
+    transition: all 0.3s ease;
+}
+
+.task-item:hover {
+    background-color: #f8f9fa;
+}
+
+.task-a-fazer {
+    border-left-color: #dc3545;
+}
+
+.task-em-andamento {
+    border-left-color: #ffc107;
+}
+
+.task-concluido {
+    border-left-color: #28a745;
+}
+
+.status-badge {
+    font-size: 0.75em;
+}
